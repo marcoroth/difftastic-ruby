@@ -5,7 +5,7 @@ require_relative "lib/difftastic/version"
 Gem::Specification.new do |spec|
 	spec.name = "difftastic"
 	spec.version = Difftastic::VERSION
-	spec.authors = ["Joel Drapper"]
+	spec.authors = ["Joel Drapper", "Marco Roth"]
 	spec.email = ["joel@drapper.me"]
 
 	spec.summary = "Integrate Difftastic with the RubyGems infrastructure."
