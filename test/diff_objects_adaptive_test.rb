@@ -4,8 +4,6 @@ require_relative "test_helper"
 require "timeout"
 
 class DiffObjectsAdaptiveTest < Minitest::Spec
-	# Use smaller values than the gem's defaults to keep tests fast.
-	# The adaptive logic works the same regardless of the actual values.
 	TEST_MAX_DEPTH = 3
 	TEST_MAX_ITEMS = 5
 	TEST_MAX_DEPTH_CAP = 10
@@ -22,7 +20,7 @@ class DiffObjectsAdaptiveTest < Minitest::Spec
 			max_items_cap: TEST_MAX_ITEMS_CAP,
 			max_depth_increment: TEST_INCREMENT,
 			max_items_increment: TEST_INCREMENT,
-			**options # overrides defaults when provided
+			**options
 		)
 	end
 
@@ -174,7 +172,6 @@ class DiffObjectsAdaptiveTest < Minitest::Spec
 			old = nested_hash(cap, "old")
 			new = nested_hash(cap, "new")
 
-			# Both caps must be hit (&&), and starting max must be smaller than cap to trigger truncation
 			output = differ(max_depth: 1, max_depth_cap: cap, max_items_cap: 1).diff_objects(old, new)
 
 			assert_includes output, DIFF_UNAVAILABLE_MESSAGE
@@ -187,7 +184,6 @@ class DiffObjectsAdaptiveTest < Minitest::Spec
 			old = array_with_diff_at(cap + 1, "old")
 			new = array_with_diff_at(cap + 1, "new")
 
-			# Both caps must be hit (&&), and starting max must be smaller than cap to trigger truncation
 			output = differ(max_items: 1, max_depth_cap: 1, max_items_cap: cap).diff_objects(old, new)
 
 			assert_includes output, DIFF_UNAVAILABLE_MESSAGE
@@ -200,7 +196,6 @@ class DiffObjectsAdaptiveTest < Minitest::Spec
 			old = array_with_diff_at(cap, "old")
 			new = array_with_diff_at(cap, "new")
 
-			# With max_items: 5 (default) > max_items_cap: 2, no truncation occurs, diff found immediately
 			output = differ(max_items_cap: cap).diff_objects(old, new)
 
 			refute_includes output, DIFF_UNAVAILABLE_MESSAGE
@@ -213,7 +208,6 @@ class DiffObjectsAdaptiveTest < Minitest::Spec
 			old = nested_hash(cap, "old")
 			new = nested_hash(cap, "new")
 
-			# With max_depth: 3 (default) > max_depth_cap: 2, no truncation occurs, diff found immediately
 			output = differ(max_depth_cap: cap).diff_objects(old, new)
 
 			refute_includes output, DIFF_UNAVAILABLE_MESSAGE
@@ -281,7 +275,6 @@ class DiffObjectsAdaptiveTest < Minitest::Spec
 
 	describe "raising the limits" do
 		it "doesn't lower a max_depth that is above its cap" do
-			# The first render hides the item, so max_items has to be raised while max_depth stays as is.
 			old = [*(1..TEST_MAX_ITEMS), nested_hash(6, "old")]
 			new = [*(1..TEST_MAX_ITEMS), nested_hash(6, "new")]
 

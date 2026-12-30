@@ -41,23 +41,20 @@ class Difftastic::Differ
 		max_items_increment = @max_items_increment || MAX_ITEMS_INCREMENT
 
 		loop do
-			old_str = Difftastic.pretty(old, tab_width:, max_depth:, max_items:)
-			new_str = Difftastic.pretty(new, tab_width:, max_depth:, max_items:)
+			old_string = Difftastic.pretty(old, tab_width:, max_depth:, max_items:)
+			new_string = Difftastic.pretty(new, tab_width:, max_depth:, max_items:)
 
-			# Identical strings can mean that the difference was truncated by max_depth and/or max_items.
-			# In that case we raise both limits step by step, up to max_depth_cap and max_items_cap.
-			if old_str != new_str
-				return diff_strings(old_str, new_str, file_extension: "rb")
+			if old_string != new_string
+				return diff_strings(old_string, new_string, file_extension: "rb")
 			end
 
 			next_max_depth = raise_limit(max_depth, by: max_depth_increment, cap: max_depth_cap)
 			next_max_items = raise_limit(max_items, by: max_items_increment, cap: max_items_cap)
 
-			# Neither limit can be raised any further, stop trying
 			if next_max_depth == max_depth && next_max_items == max_items
-				# If higher limits don't reveal anything new, nothing was truncated and the objects really do look the same.
-				if old_str == Difftastic.pretty(old, tab_width:, max_depth: max_depth + 1, max_items: max_items + 1)
-					return diff_strings(old_str, new_str, file_extension: "rb")
+				# Nothing was truncated if higher limits don't reveal anything new.
+				if old_string == Difftastic.pretty(old, tab_width:, max_depth: max_depth + 1, max_items: max_items + 1)
+					return diff_strings(old_string, new_string, file_extension: "rb")
 				end
 
 				return DIFF_UNAVAILABLE_MESSAGE
@@ -387,7 +384,6 @@ class Difftastic::Differ
 		result
 	end
 
-	# Never returns less than the current limit, even if it already exceeds the cap.
 	private def raise_limit(limit, by:, cap:)
 		(limit + by).clamp(limit, [limit, cap].max)
 	end
