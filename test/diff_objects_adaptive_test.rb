@@ -11,7 +11,7 @@ class DiffObjectsAdaptiveTest < Minitest::Spec
 	TEST_INCREMENT = 1
 	DIFF_UNAVAILABLE_MESSAGE = Difftastic::Differ::DIFF_UNAVAILABLE_MESSAGE
 
-	def differ(**options)
+	def differ(**)
 		Difftastic::Differ.new(
 			color: :never,
 			max_depth: TEST_MAX_DEPTH,
@@ -20,7 +20,7 @@ class DiffObjectsAdaptiveTest < Minitest::Spec
 			max_items_cap: TEST_MAX_ITEMS_CAP,
 			max_depth_increment: TEST_INCREMENT,
 			max_items_increment: TEST_INCREMENT,
-			**options
+			**
 		)
 	end
 
