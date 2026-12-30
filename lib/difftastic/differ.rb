@@ -10,6 +10,12 @@ class Difftastic::Differ
 	MAX_ITEMS_INCREMENT = 10
 	DIFF_UNAVAILABLE_MESSAGE = "[Diff unavailable: exceeded depth/size display limits]"
 
+	@warned_methods = Set.new
+
+	class << self
+		attr_reader :warned_methods
+	end
+
 	def initialize(background: nil, color: nil, syntax_highlight: nil, context: nil, width: nil, tab_width: nil, parse_error_limit: nil, underline_highlights: true, left_label: nil, right_label: nil, display: "side-by-side-show-both", max_depth: nil, max_items: nil, max_depth_cap: nil, max_items_cap: nil, max_depth_increment: nil, max_items_increment: nil)
 		@show_paths = false
 		@background = background => :dark | :light | nil
@@ -118,6 +124,7 @@ class Difftastic::Differ
 	end
 
 	def diff_elvish(old, new)
+		warn_unsupported_language(:diff_elvish, "Elvish")
 		diff_strings(old, new, file_extension: "elv")
 	end
 
@@ -130,6 +137,7 @@ class Difftastic::Differ
 	end
 
 	def diff_fsharp(old, new)
+		warn_unsupported_language(:diff_fsharp, "F#")
 		diff_strings(old, new, file_extension: "fs")
 	end
 
@@ -142,10 +150,12 @@ class Difftastic::Differ
 	end
 
 	def diff_hack(old, new)
+		warn_unsupported_language(:diff_hack, "Hack")
 		diff_strings(old, new, file_extension: "hack")
 	end
 
 	def diff_hare(old, new)
+		warn_unsupported_language(:diff_hare, "Hare")
 		diff_strings(old, new, file_extension: "ha")
 	end
 
@@ -238,6 +248,7 @@ class Difftastic::Differ
 	end
 
 	def diff_smali(old, new)
+		warn_unsupported_language(:diff_smali, "Smali")
 		diff_strings(old, new, file_extension: "smali")
 	end
 
@@ -294,6 +305,7 @@ class Difftastic::Differ
 	end
 
 	def diff_scss(old, new)
+		warn_unsupported_language(:diff_scss, "SCSS")
 		diff_strings(old, new, file_extension: "scss")
 	end
 
@@ -382,6 +394,12 @@ class Difftastic::Differ
 		# end
 
 		result
+	end
+
+	private def warn_unsupported_language(method_name, language)
+		return unless Difftastic::Differ.warned_methods.add?(method_name)
+
+		warn "`#{method_name}` is deprecated and will be removed in a future version. difftastic #{Difftastic::Upstream::VERSION} no longer supports #{language}, so the input is compared as plain text.", uplevel: 2
 	end
 
 	private def raise_limit(limit, by:, cap:)

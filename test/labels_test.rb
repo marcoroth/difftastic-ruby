@@ -8,7 +8,7 @@ class LabelsTest < Minitest::Spec
 			"123",
 			"456"
 		)
-		assert_equal "\e[91;1mLeft                         \e[92;1mRight\e[0m\n\e[91;1m1 \e[0m\e[91m\"123\"\e[0m                     \e[92;1m1 \e[0m\e[92m\"456\"\e[0m", output
+		assert_equal "\e[91;1mLeft                         \e[92;1mRight\e[0m\n\e[91;1m1 \e[0m\e[91m\"123\"\e[0m                      \e[92;1m1 \e[0m\e[92m\"456\"\e[0m", output
 	end
 
 	it "labels only left" do
@@ -16,7 +16,7 @@ class LabelsTest < Minitest::Spec
 			"123",
 			"456"
 		)
-		assert_equal "\e[91;1mLeft                         \e[0m\n\e[91;1m1 \e[0m\e[91m\"123\"\e[0m                     \e[92;1m1 \e[0m\e[92m\"456\"\e[0m", output
+		assert_equal "\e[91;1mLeft                         \e[0m\n\e[91;1m1 \e[0m\e[91m\"123\"\e[0m                      \e[92;1m1 \e[0m\e[92m\"456\"\e[0m", output
 	end
 
 	it "labels only right" do
@@ -24,7 +24,7 @@ class LabelsTest < Minitest::Spec
 			"123",
 			"456"
 		)
-		assert_equal "                             \e[92;1mRight\e[0m\n\e[91;1m1 \e[0m\e[91m\"123\"\e[0m                     \e[92;1m1 \e[0m\e[92m\"456\"\e[0m", output
+		assert_equal "                             \e[92;1mRight\e[0m\n\e[91;1m1 \e[0m\e[91m\"123\"\e[0m                      \e[92;1m1 \e[0m\e[92m\"456\"\e[0m", output
 	end
 
 	it "labels long line diff with color" do
@@ -33,7 +33,7 @@ class LabelsTest < Minitest::Spec
 			"this is a super long diff to demonstrate that the labels get positioned correctly",
 		)
 
-		assert_equal "\e[91;1mLeft                                      \e[92;1mRight\e[0m\n\e[91;1m1 \e[0m\e[91m\"this is a super long diff to demonst\e[0m \e[92;1m1 \e[0m\e[92m\"this is a super long diff to demonst\e[0m\n\e[91;1m\e[2m. \e[0m\e[0m\e[91mrate that the labels get positioned \e[0m\e[91;1;4mi\e[0m \e[92;1m\e[2m. \e[0m\e[0m\e[92mrate that the labels get positioned \e[0m\e[92;1;4mc\e[0m\n\e[91;1m\e[2m. \e[0m\e[0m\e[91;1;4mncorrectly\e[0m\e[91m\"\e[0m                           \e[92;1m\e[2m. \e[0m\e[0m\e[92;1;4morrectly\e[0m\e[92m\"\e[0m", output
+		assert_equal "\e[91;1mLeft                                     \e[92;1mRight\e[0m\n\e[91;1m1 \e[0m\e[91m\"this is a super long diff to demonst\e[0m  \e[92;1m1 \e[0m\e[92m\"this is a super long diff to demonst\e[0m\n\e[91;1m\e[2m. \e[0m\e[0m\e[91mrate that the labels get positioned \e[0m\e[91;1;4mi\e[0m  \e[92;1m\e[2m. \e[0m\e[0m\e[92mrate that the labels get positioned \e[0m\e[92;1;4mc\e[0m\n\e[91;1m\e[2m. \e[0m\e[0m\e[91;1;4mncorrectly\e[0m\e[91m\"\e[0m                            \e[92;1m\e[2m. \e[0m\e[0m\e[92;1;4morrectly\e[0m\e[92m\"\e[0m", output
 	end
 
 	it "labels long line diff width=80" do
@@ -42,7 +42,7 @@ class LabelsTest < Minitest::Spec
 			"this is a super long diff to demonstrate that the labels get positioned correctly",
 		)
 
-		assert_equal "\e[91;1mLeft                                      \e[92;1mRight\e[0m\n1 \"this is a super long diff to demonst 1 \"this is a super long diff to demonst\n. rate that the labels get positioned i . rate that the labels get positioned c\n. ncorrectly\"                           . orrectly\"", output
+		assert_equal "\e[91;1mLeft                                     \e[92;1mRight\e[0m\n1 \"this is a super long diff to demonst  1 \"this is a super long diff to demonst\n. rate that the labels get positioned i  . rate that the labels get positioned c\n. ncorrectly\"                            . orrectly\"", output
 	end
 
 	it "labels long line diff width=120" do
@@ -51,7 +51,7 @@ class LabelsTest < Minitest::Spec
 			"this is a super long diff to demonstrate that the labels get positioned correctly",
 		)
 
-		assert_equal "\e[91;1mLeft                                                          \e[92;1mRight\e[0m\n1 \"this is a super long diff to demonstrate that the labels 1 \"this is a super long diff to demonstrate that the labels\n.  get positioned incorrectly\"                              .  get positioned correctly\"", output
+		assert_equal "\e[91;1mLeft                                                         \e[92;1mRight\e[0m\n1 \"this is a super long diff to demonstrate that the labels  1 \"this is a super long diff to demonstrate that the labels\n.  get positioned incorrectly\"                               .  get positioned correctly\"", output
 	end
 
 	it "labels long line diff width=150" do
@@ -60,7 +60,7 @@ class LabelsTest < Minitest::Spec
 			"this is a super long diff to demonstrate that the labels get positioned correctly",
 		)
 
-		assert_equal "\e[91;1mLeft                                                                         \e[92;1mRight\e[0m\n1 \"this is a super long diff to demonstrate that the labels get positioned 1 \"this is a super long diff to demonstrate that the labels get positioned\n.  incorrectly\"                                                            .  correctly\"", output
+		assert_equal "\e[91;1mLeft                                                                        \e[92;1mRight\e[0m\n1 \"this is a super long diff to demonstrate that the labels get positioned  1 \"this is a super long diff to demonstrate that the labels get positioned\n.  incorrectly\"                                                             .  correctly\"", output
 	end
 
 	it "labels long line diff width=180" do
@@ -69,7 +69,7 @@ class LabelsTest < Minitest::Spec
 			"this is a super long diff to demonstrate that the labels get positioned correctly",
 		)
 
-		assert_equal "\e[91;1mLeft                                                                                        \e[92;1mRight\e[0m\n1 \"this is a super long diff to demonstrate that the labels get positioned incorrectly\" 1 \"this is a super long diff to demonstrate that the labels get positioned correctly\"", output
+		assert_equal "\e[91;1mLeft                                                                                     \e[92;1mRight\e[0m\n1 \"this is a super long diff to demonstrate that the labels get positioned incorrectly\"  1 \"this is a super long diff to demonstrate that the labels get positioned correctly\"", output
 	end
 
 	it "labels with no tab_width" do
@@ -78,6 +78,6 @@ class LabelsTest < Minitest::Spec
 			"Right"
 		)
 
-		assert_equal "\e[91;1mLeft                         \e[92;1mRight\e[0m\n\e[91;1m1 \e[0m\e[91m\"Left\"\e[0m                    \e[92;1m1 \e[0m\e[92m\"Right\"\e[0m", output
+		assert_equal "\e[91;1mLeft                         \e[92;1mRight\e[0m\n\e[91;1m1 \e[0m\e[91m\"Left\"\e[0m                     \e[92;1m1 \e[0m\e[92m\"Right\"\e[0m", output
 	end
 end
