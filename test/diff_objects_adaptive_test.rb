@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "test_helper"
+require "timeout"
 
 class DiffObjectsAdaptiveTest < Minitest::Spec
 	# Use smaller values than the gem's defaults to keep tests fast.
@@ -183,8 +184,8 @@ class DiffObjectsAdaptiveTest < Minitest::Spec
 
 		it "returns unavailable when position exceeds custom max_items_cap" do
 			cap = 2
-			old = array_with_diff_at(cap, "old")
-			new = array_with_diff_at(cap, "new")
+			old = array_with_diff_at(cap + 1, "old")
+			new = array_with_diff_at(cap + 1, "new")
 
 			# Both caps must be hit (&&), and starting max must be smaller than cap to trigger truncation
 			output = differ(max_items: 1, max_depth_cap: 1, max_items_cap: cap).diff_objects(old, new)
@@ -244,6 +245,76 @@ class DiffObjectsAdaptiveTest < Minitest::Spec
 			assert_includes output, DIFF_UNAVAILABLE_MESSAGE
 			refute_includes output, "old"
 			refute_includes output, "new"
+		end
+	end
+
+	describe "default limits" do
+		it "shows a diff at the 50th item" do
+			old = array_with_diff_at(50, "old")
+			new = array_with_diff_at(50, "new")
+
+			output = Difftastic::Differ.new(color: :never).diff_objects(old, new)
+
+			refute_includes output, DIFF_UNAVAILABLE_MESSAGE
+			assert_includes output, "old"
+			assert_includes output, "new"
+		end
+	end
+
+	describe "objects that look the same" do
+		it "reports no changes when nothing was truncated" do
+			output = differ.diff_objects(Object.new, Object.new)
+
+			assert_includes output, "No changes."
+			refute_includes output, DIFF_UNAVAILABLE_MESSAGE
+		end
+
+		it "reports no changes when the objects exactly fit the caps" do
+			object = [nested_hash(TEST_MAX_DEPTH_CAP - 2, "same"), *(2..TEST_MAX_ITEMS_CAP)]
+
+			output = differ.diff_objects(object, object.dup)
+
+			assert_includes output, "No changes."
+			refute_includes output, DIFF_UNAVAILABLE_MESSAGE
+		end
+	end
+
+	describe "raising the limits" do
+		it "doesn't lower a max_depth that is above its cap" do
+			# The first render hides the item, so max_items has to be raised while max_depth stays as is.
+			old = [*(1..TEST_MAX_ITEMS), nested_hash(6, "old")]
+			new = [*(1..TEST_MAX_ITEMS), nested_hash(6, "new")]
+
+			output = differ(max_depth: 8, max_depth_cap: 4).diff_objects(old, new)
+
+			refute_includes output, DIFF_UNAVAILABLE_MESSAGE
+			assert_includes output, "old"
+			assert_includes output, "new"
+		end
+
+		it "doesn't lower a max_items that is above its cap" do
+			old = nested_hash(TEST_MAX_DEPTH, array_with_diff_at(8, "old"))
+			new = nested_hash(TEST_MAX_DEPTH, array_with_diff_at(8, "new"))
+
+			output = differ(max_items: 8, max_items_cap: 6).diff_objects(old, new)
+
+			refute_includes output, DIFF_UNAVAILABLE_MESSAGE
+			assert_includes output, "old"
+			assert_includes output, "new"
+		end
+
+		[0, -1].each do |increment|
+			it "terminates with increments of #{increment}" do
+				depth = TEST_MAX_DEPTH + 1
+				old = nested_hash(depth, "old")
+				new = nested_hash(depth, "new")
+
+				output = Timeout.timeout(5) do
+					differ(max_depth_increment: increment, max_items_increment: increment).diff_objects(old, new)
+				end
+
+				assert_includes output, DIFF_UNAVAILABLE_MESSAGE
+			end
 		end
 	end
 end

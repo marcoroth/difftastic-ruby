@@ -5,7 +5,7 @@ class Difftastic::Differ
 	DEFAULT_MAX_DEPTH = 5
 	DEFAULT_MAX_ITEMS = 10
 	DEFAULT_MAX_DEPTH_CAP = 20
-	DEFAULT_MAX_ITEMS_CAP = 40
+	DEFAULT_MAX_ITEMS_CAP = 50
 	MAX_DEPTH_INCREMENT = 5
 	MAX_ITEMS_INCREMENT = 10
 	DIFF_UNAVAILABLE_MESSAGE = "[Diff unavailable: exceeded depth/size display limits]"
@@ -44,22 +44,27 @@ class Difftastic::Differ
 			old_str = Difftastic.pretty(old, tab_width:, max_depth:, max_items:)
 			new_str = Difftastic.pretty(new, tab_width:, max_depth:, max_items:)
 
-			# If prettified strings don't differ, the strings probably were truncated to max_depth and/or max_items.
-			# PrettyPlease then correctly did not return non-matching strings.
-			# In that case we increase max_depth & max_items in the loop up to DEFAULT_MAX_ITEMS_CAP or DEFAULT_MAX_DEPTH_CAP.
+			# Identical strings can mean that the difference was truncated by max_depth and/or max_items.
+			# In that case we raise both limits step by step, up to max_depth_cap and max_items_cap.
 			if old_str != new_str
 				return diff_strings(old_str, new_str, file_extension: "rb")
 			end
 
-			# If we've hit both caps, stop trying
-			if max_depth >= max_depth_cap && max_items >= max_items_cap
+			next_max_depth = raise_limit(max_depth, by: max_depth_increment, cap: max_depth_cap)
+			next_max_items = raise_limit(max_items, by: max_items_increment, cap: max_items_cap)
+
+			# Neither limit can be raised any further, stop trying
+			if next_max_depth == max_depth && next_max_items == max_items
+				# If higher limits don't reveal anything new, nothing was truncated and the objects really do look the same.
+				if old_str == Difftastic.pretty(old, tab_width:, max_depth: max_depth + 1, max_items: max_items + 1)
+					return diff_strings(old_str, new_str, file_extension: "rb")
+				end
+
 				return DIFF_UNAVAILABLE_MESSAGE
 			end
 
-			# Increase limits and retry, while never increasing to more than max_depth_cap/max_items_cap.
-			# Both values are matched to perform 3 retries, but neither value would increase beyond its cap anyway.
-			max_depth = [max_depth + max_depth_increment, max_depth_cap].min
-			max_items = [max_items + max_items_increment, max_items_cap].min
+			max_depth = next_max_depth
+			max_items = next_max_items
 		end
 	end
 
@@ -380,6 +385,11 @@ class Difftastic::Differ
 		# end
 
 		result
+	end
+
+	# Never returns less than the current limit, even if it already exceeds the cap.
+	private def raise_limit(limit, by:, cap:)
+		(limit + by).clamp(limit, [limit, cap].max)
 	end
 
 	private def right_label_offset(line)
