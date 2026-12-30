@@ -331,13 +331,17 @@ class Difftastic::Differ
 		old_file.close
 		new_file.close
 
-		diff_files(old_file, new_file)
+		run_diff(old_file, new_file, env: env_without_git)
 	ensure
 		old_file.unlink
 		new_file.unlink
 	end
 
 	def diff_files(old_file, new_file)
+		run_diff(old_file, new_file)
+	end
+
+	private def run_diff(old_file, new_file, env: {})
 		options = [
 			(file_to_path(old_file)),
 			(file_to_path(new_file)),
@@ -350,7 +354,7 @@ class Difftastic::Differ
 			("--width=#{@width}" if @width),
 		].compact
 
-		result = Difftastic.capture(*options).lstrip.sub(/\n{2}\z/, "")
+		result = Difftastic.capture(*options, env:).lstrip.sub(/\n{2}\z/, "")
 
 		unless @show_paths
 			new_line_index = (result.index("\n") || 0) + 1
@@ -394,6 +398,12 @@ class Difftastic::Differ
 		# end
 
 		result
+	end
+
+	private def env_without_git
+		return {} if ENV["DIFFTASTIC_INSTALL_DIR"]
+
+		{ "PATH" => File::NULL }
 	end
 
 	private def warn_unsupported_language(method_name, language)

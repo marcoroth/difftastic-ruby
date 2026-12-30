@@ -25,8 +25,8 @@ module Difftastic
 		`#{executable} #{command}`
 	end
 
-	def self.capture(*arguments)
-		IO.popen([executable, *arguments], &:read)
+	def self.capture(*arguments, env: {})
+		IO.popen([env, executable, *arguments], &:read)
 	end
 
 	def self.platform
