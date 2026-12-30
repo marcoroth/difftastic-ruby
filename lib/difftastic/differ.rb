@@ -2,6 +2,13 @@
 
 class Difftastic::Differ
 	DEFAULT_TAB_WIDTH = 2
+	DEFAULT_MAX_DEPTH = 5
+	DEFAULT_MAX_ITEMS = 10
+	DEFAULT_MAX_DEPTH_CAP = 20
+	DEFAULT_MAX_ITEMS_CAP = 50
+	MAX_DEPTH_INCREMENT = 5
+	MAX_ITEMS_INCREMENT = 10
+	DIFF_UNAVAILABLE_MESSAGE = "[Diff unavailable: exceeded depth/size display limits]"
 
 	@warned_methods = Set.new
 
@@ -9,7 +16,7 @@ class Difftastic::Differ
 		attr_reader :warned_methods
 	end
 
-	def initialize(background: nil, color: nil, syntax_highlight: nil, context: nil, width: nil, tab_width: nil, parse_error_limit: nil, underline_highlights: true, left_label: nil, right_label: nil, display: "side-by-side-show-both")
+	def initialize(background: nil, color: nil, syntax_highlight: nil, context: nil, width: nil, tab_width: nil, parse_error_limit: nil, underline_highlights: true, left_label: nil, right_label: nil, display: "side-by-side-show-both", max_depth: nil, max_items: nil, max_depth_cap: nil, max_items_cap: nil, max_depth_increment: nil, max_items_increment: nil)
 		@show_paths = false
 		@background = background => :dark | :light | nil
 		@color = color => :always | :never | :auto | nil
@@ -22,15 +29,46 @@ class Difftastic::Differ
 		@left_label = left_label => String | nil
 		@right_label = right_label => String | nil
 		@display = display
+		@max_depth = max_depth => Integer | nil
+		@max_items = max_items => Integer | nil
+		@max_depth_cap = max_depth_cap => Integer | nil
+		@max_items_cap = max_items_cap => Integer | nil
+		@max_depth_increment = max_depth_increment => Integer | nil
+		@max_items_increment = max_items_increment => Integer | nil
 	end
 
 	def diff_objects(old, new)
 		tab_width = @tab_width || DEFAULT_TAB_WIDTH
+		max_depth = @max_depth || DEFAULT_MAX_DEPTH
+		max_items = @max_items || DEFAULT_MAX_ITEMS
+		max_depth_cap = @max_depth_cap || DEFAULT_MAX_DEPTH_CAP
+		max_items_cap = @max_items_cap || DEFAULT_MAX_ITEMS_CAP
+		max_depth_increment = @max_depth_increment || MAX_DEPTH_INCREMENT
+		max_items_increment = @max_items_increment || MAX_ITEMS_INCREMENT
 
-		old = Difftastic.pretty(old, tab_width:)
-		new = Difftastic.pretty(new, tab_width:)
+		loop do
+			old_string = Difftastic.pretty(old, tab_width:, max_depth:, max_items:)
+			new_string = Difftastic.pretty(new, tab_width:, max_depth:, max_items:)
 
-		diff_strings(old, new, file_extension: "rb")
+			if old_string != new_string
+				return diff_strings(old_string, new_string, file_extension: "rb")
+			end
+
+			next_max_depth = raise_limit(max_depth, by: max_depth_increment, cap: max_depth_cap)
+			next_max_items = raise_limit(max_items, by: max_items_increment, cap: max_items_cap)
+
+			if next_max_depth == max_depth && next_max_items == max_items
+				# Nothing was truncated if higher limits don't reveal anything new.
+				if old_string == Difftastic.pretty(old, tab_width:, max_depth: max_depth + 1, max_items: max_items + 1)
+					return diff_strings(old_string, new_string, file_extension: "rb")
+				end
+
+				return DIFF_UNAVAILABLE_MESSAGE
+			end
+
+			max_depth = next_max_depth
+			max_items = next_max_items
+		end
 	end
 
 	def diff_ada(old, new)
@@ -362,6 +400,10 @@ class Difftastic::Differ
 		return unless Difftastic::Differ.warned_methods.add?(method_name)
 
 		warn "`#{method_name}` is deprecated and will be removed in a future version. difftastic #{Difftastic::Upstream::VERSION} no longer supports #{language}, so the input is compared as plain text.", uplevel: 2
+	end
+
+	private def raise_limit(limit, by:, cap:)
+		(limit + by).clamp(limit, [limit, cap].max)
 	end
 
 	private def right_label_offset(line)

@@ -10,13 +10,16 @@ GEM
     ast (2.4.3)
     dispersion (0.2.0)
       prism
+    drb (2.3.2)
     json (2.18.0)
     language_server-protocol (3.17.0.5)
     lint_roller (1.1.0)
     logger (1.6.5)
-    maxitest (6.1.0)
-      minitest (>= 5.20.0, < 5.28.0)
-    minitest (5.27.0)
+    maxitest (7.4.0)
+      minitest (>= 6.0.0, < 6.2.0)
+    minitest (6.1.0)
+      drb (~> 2.0)
+      prism (>= 1.5, < 3)
     parallel (1.27.0)
     parser (3.3.10.0)
       ast (~> 2.4.1)
@@ -77,4 +80,4 @@ DEPENDENCIES
   rubyzip
 
 BUNDLED WITH
-   2.6.2
+  4.1.4
