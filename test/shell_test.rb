@@ -12,7 +12,7 @@ class ShellTest < Minitest::Spec
 
 				output = Difftastic::Differ.new(color: :never, tab_width: 2).diff_files("a $(touch injected).txt", "b 'quoted\".txt")
 
-				assert_equal "1 A                         1 B", output
+				assert_equal "1 A                          1 B", output
 			end
 		end
 	end
@@ -40,7 +40,7 @@ class ShellTest < Minitest::Spec
 
 			output = Difftastic::Differ.new(color: :never, tab_width: 2).diff_strings("A", "B")
 
-			assert_equal "1 A                         1 B", output
+			assert_equal "1 A                          1 B", output
 		ensure
 			ENV["TMPDIR"] = original_tmpdir
 		end
@@ -49,6 +49,6 @@ class ShellTest < Minitest::Spec
 	it "diff_strings with every option set" do
 		differ = Difftastic::Differ.new(color: :never, context: 3, background: :dark, syntax_highlight: :off, tab_width: 2, width: 80)
 
-		assert_equal "1 A                         1 B", differ.diff_strings("A", "B")
+		assert_equal "1 A                          1 B", differ.diff_strings("A", "B")
 	end
 end
