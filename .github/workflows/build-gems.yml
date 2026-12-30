@@ -43,13 +43,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Vendor release-gem patch
-        uses: actions/checkout@v4
-        with:
-          repository: rubygems/release-gem
-          ref: 1c162a739e8b4cb21a676e97b087e8268d8fc40b # v1.1.2
-          path: .github/_release-gem
-
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -64,9 +57,14 @@ jobs:
       - name: Configure trusted publishing credentials
         uses: rubygems/configure-rubygems-credentials@v1.0.0
 
+      - name: Pin json 2.x for sigstore
+        run: |
+          gem install json --version "~> 2.0" --no-document
+          echo 'gem "json", "~> 2.0"' > "$RUNNER_TEMP/pin_json.rb"
+
       - name: Push gems with Sigstore attestation
         env:
-          RUBYOPT: "-r${{ github.workspace }}/.github/_release-gem/rubygems-attestation-patch.rb"
+          RUBYOPT: "-r${{ runner.temp }}/pin_json.rb"
         run: |
           cd pkg
           for gem_file in *.gem; do
